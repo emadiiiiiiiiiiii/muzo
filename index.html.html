@@ -1,0 +1,280 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUZO | دنیای موسیقی</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #070b14;
+    color: white;
+    font-family: Tahoma, sans-serif;
+}
+
+header {
+    background: #0c1425;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #087cff;
+}
+
+.logo {
+    font-size: 32px;
+    color: #168bff;
+    font-weight: bold;
+}
+
+header span {
+    color: #aaa;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 25px;
+}
+
+.welcome {
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.welcome h1 {
+    font-size: 35px;
+    color: #168bff;
+}
+
+.search {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #168bff;
+    background: #111a2b;
+    color: white;
+    font-size: 16px;
+}
+
+.music-box {
+    background: #111a2b;
+    border: 1px solid #087cff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 25px;
+}
+
+.song {
+    background: #17243b;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+button {
+    background: #087cff;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005ac2;
+}
+
+audio {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.download {
+    background: #087c55;
+}
+
+.upload {
+    display: block;
+    margin: 15px 0;
+    padding: 12px;
+    background: #17243b;
+    border-radius: 10px;
+    width: 100%;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    padding: 30px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .welcome h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MUZO ♪</div>
+    <span>دنیای موسیقی</span>
+</header>
+
+<div class="container">
+
+    <section class="welcome">
+        <h1>به MUZO خوش آمدید</h1>
+        <p>موسیقی مورد علاقه‌ات را پیدا کن و گوش بده!</p>
+    </section>
+
+    <input
+        type="text"
+        id="search"
+        class="search"
+        placeholder="جست‌وجوی آهنگ..."
+        oninput="searchSongs()"
+    >
+
+    <section class="music-box">
+        <h2>🎵 پخش‌کننده موسیقی</h2>
+
+        <h3 id="currentTitle">هنوز آهنگی انتخاب نشده</h3>
+
+        <audio id="player" controls></audio>
+
+        <div style="display:flex;gap:10px;margin-top:15px;">
+            <button onclick="previousSong()">قبلی</button>
+            <button onclick="nextSong()">بعدی</button>
+        </div>
+    </section>
+
+    <section class="music-box">
+        <h2>📂 افزودن موسیقی</h2>
+
+        <p>فایل‌های موسیقی مجاز خودت را انتخاب کن:</p>
+
+        <input
+            class="upload"
+            type="file"
+            id="fileInput"
+            accept="audio/*"
+            multiple
+        >
+
+        <p style="color:#aaa;font-size:13px;">
+            فایل‌ها فقط در همین مرورگر قابل استفاده هستند.
+        </p>
+    </section>
+
+    <section class="music-box">
+        <h2>🎧 لیست آهنگ‌ها</h2>
+        <div id="songList"></div>
+    </section>
+
+</div>
+
+<footer>
+    © 2026 MUZO - All Rights Reserved
+</footer>
+
+<script>
+let songs = [];
+let currentIndex = -1;
+
+const player = document.getElementById("player");
+const songList = document.getElementById("songList");
+const title = document.getElementById("currentTitle");
+
+document.getElementById("fileInput").addEventListener("change", function(event) {
+    const files = Array.from(event.target.files);
+
+    files.forEach(file => {
+        if (!file.type.startsWith("audio/")) return;
+
+        songs.push({
+            name: file.name,
+            url: URL.createObjectURL(file),
+            file: file
+        });
+    });
+
+    showSongs();
+});
+
+function showSongs(filter = "") {
+    songList.innerHTML = "";
+
+    songs.forEach((song, index) => {
+        if (!song.name.toLowerCase().includes(filter.toLowerCase())) return;
+
+        const row = document.createElement("div");
+        row.className = "song";
+
+        const name = document.createElement("span");
+        name.textContent = song.name;
+
+        const buttons = document.createElement("div");
+
+        const play = document.createElement("button");
+        play.textContent = "پخش";
+        play.onclick = () => playSong(index);
+
+        const download = document.createElement("a");
+        download.href = song.url;
+        download.download = song.name;
+        download.textContent = "دانلود";
+        download.className = "download";
+        download.style.cssText = "color:white;text-decoration:none;padding:10px;border-radius:8px;margin-right:5px;";
+        
+        buttons.append(play, download);
+        row.append(name, buttons);
+        songList.appendChild(row);
+    });
+}
+
+function playSong(index) {
+    currentIndex = index;
+    player.src = songs[index].url;
+    title.textContent = songs[index].name;
+    player.play();
+}
+
+function nextSong() {
+    if (!songs.length) return;
+    playSong((currentIndex + 1) % songs.length);
+}
+
+function previousSong() {
+    if (!songs.length) return;
+    playSong((currentIndex - 1 + songs.length) % songs.length);
+}
+
+function searchSongs() {
+    showSongs(document.getElementById("search").value);
+}
+
+</script>
+
+</body>
+</html>
